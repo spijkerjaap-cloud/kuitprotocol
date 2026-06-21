@@ -12,222 +12,312 @@
 <meta name="apple-mobile-web-app-title" content="Kuit">
 <style>
   :root{
-    --bg:#0a0e14;
-    --surface:#111722;
-    --surface-2:#161e2b;
-    --line:#1f2937;
-    --line-soft:#19212e;
-    --txt:#e6edf3;
-    --txt-dim:#8b97a7;
-    --txt-faint:#5b6675;
-    --signal:#2dd4bf;      /* monitor teal — vitals */
-    --signal-dim:#155e57;
-    --focus:#f5a524;       /* amber — mediale kop focus */
-    --alert:#f0556a;       /* warning — pees */
+    --bg:#0a0e14;--surface:#111722;--surface-2:#161e2b;--line:#1f2937;--line-soft:#19212e;
+    --txt:#e6edf3;--txt-dim:#8b97a7;--txt-faint:#5b6675;
+    --signal:#2dd4bf;--signal-dim:#155e57;--focus:#f5a524;--alert:#f0556a;--plyo:#a78bfa;
     --mono:"SF Mono",ui-monospace,"Roboto Mono",Menlo,monospace;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{background:var(--bg);color:var(--txt);font-family:var(--sans)}
-  body{max-width:480px;margin:0 auto;padding:0 0 90px;min-height:100vh;
-    padding-top:env(safe-area-inset-top)}
-
-  /* ---- header / monitor bar ---- */
-  header{padding:18px 18px 14px;border-bottom:1px solid var(--line-soft);
-    position:sticky;top:0;background:rgba(10,14,20,.92);backdrop-filter:blur(12px);z-index:20}
-  .mon-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .pt{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--txt-faint);
-    text-transform:uppercase}
+  body{max-width:480px;margin:0 auto;padding:0 0 92px;min-height:100vh;padding-top:env(safe-area-inset-top)}
+  header{padding:18px 18px 14px;border-bottom:1px solid var(--line-soft);position:sticky;top:0;
+    background:rgba(10,14,20,.92);backdrop-filter:blur(12px);z-index:20}
+  .pt{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--txt-faint);text-transform:uppercase}
   .pt b{color:var(--signal)}
   .title{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
   .ecg{height:22px;margin-top:8px;display:block;width:100%;color:var(--signal);opacity:.85}
-  .status{font-family:var(--mono);font-size:11px;color:var(--txt-dim);margin-top:6px;
-    display:flex;gap:14px}
+  .status{font-family:var(--mono);font-size:11px;color:var(--txt-dim);margin-top:6px;display:flex;gap:14px}
   .status b{color:var(--txt)}
-  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--signal);
-    margin-right:6px;vertical-align:middle;box-shadow:0 0 8px var(--signal)}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--signal);margin-right:6px;
+    vertical-align:middle;box-shadow:0 0 8px var(--signal)}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-  @media(prefers-reduced-motion:no-preference){
-    .dot{animation:pulse 2.4s ease-in-out infinite}
-    .ecg path{animation:trace 3.2s linear infinite}
-  }
   @keyframes trace{from{stroke-dashoffset:560}to{stroke-dashoffset:0}}
-
+  @media(prefers-reduced-motion:no-preference){.dot{animation:pulse 2.4s ease-in-out infinite}
+    .ecg path{animation:trace 3.2s linear infinite}}
   main{padding:18px}
   .tab-pane{display:none}
   .tab-pane.on{display:block;animation:fade .25s ease}
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-
-  /* ---- cards ---- */
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;
-    padding:16px;margin-bottom:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
   .ex-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px}
   .ex-name{font-size:16px;font-weight:600;letter-spacing:-.01em}
-  .ex-muscle{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  .ex-muscle{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
     color:var(--txt-faint);margin-top:3px}
-  .badge{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
-    padding:4px 8px;border-radius:7px;white-space:nowrap}
+  .badge{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;
+    border-radius:7px;white-space:nowrap}
   .badge.soleus{color:var(--signal);background:rgba(45,212,191,.1);border:1px solid var(--signal-dim)}
   .badge.gastroc{color:var(--focus);background:rgba(245,165,36,.1);border:1px solid rgba(245,165,36,.3)}
-
+  .badge.plyo{color:var(--plyo);background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.3)}
+  .prio{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--focus);
+    background:rgba(245,165,36,.08);border:1px solid rgba(245,165,36,.25);padding:3px 7px;border-radius:6px;
+    display:inline-block;margin-bottom:10px}
   .cues{list-style:none;margin:12px 0 0;display:flex;flex-direction:column;gap:7px}
   .cues li{font-size:13.5px;color:var(--txt-dim);line-height:1.4;padding-left:18px;position:relative}
-  .cues li::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;
-    border-radius:1px;background:var(--line);transform:rotate(45deg)}
+  .cues li::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:1px;
+    background:var(--line);transform:rotate(45deg)}
   .cues li.key{color:var(--txt)}
   .cues li.key::before{background:var(--focus);box-shadow:0 0 6px rgba(245,165,36,.5)}
   .cues b{color:var(--focus);font-weight:600}
-
-  /* ---- set logger ---- */
+  .why{margin-top:13px;padding:11px 13px;background:var(--surface-2);border-left:2px solid var(--signal-dim);
+    border-radius:0 8px 8px 0}
+  .why .h{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--signal);
+    margin-bottom:4px}
+  .why p{font-size:12.5px;color:var(--txt-dim);line-height:1.45}
   .sets{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-  .set{display:grid;grid-template-columns:34px 1fr 1fr 40px;align-items:center;gap:8px;
-    background:var(--surface-2);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px}
+  .set{display:grid;grid-template-columns:30px 1fr 1fr 38px;align-items:center;gap:8px;background:var(--surface-2);
+    border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px}
   .set-n{font-family:var(--mono);font-size:12px;color:var(--txt-faint);text-align:center}
-  .set input{width:100%;background:transparent;border:none;color:var(--txt);font-family:var(--mono);
-    font-size:15px;text-align:center;outline:none;padding:6px 0}
-  .set input::placeholder{color:var(--txt-faint)}
-  .set .unit{font-family:var(--mono);font-size:10px;color:var(--txt-faint);text-align:center;
-    grid-column:1/-1;display:none}
   .set .field{display:flex;flex-direction:column;align-items:center}
-  .set .field span{font-family:var(--mono);font-size:9px;color:var(--txt-faint);letter-spacing:.08em;
+  .set .field span{font-family:var(--mono);font-size:9px;color:var(--txt-faint);letter-spacing:.06em;
     text-transform:uppercase;margin-bottom:1px}
+  .set input{width:100%;background:transparent;border:none;color:var(--txt);font-family:var(--mono);font-size:15px;
+    text-align:center;outline:none;padding:5px 0}
+  .set input::placeholder{color:var(--txt-faint)}
   .set-check{width:26px;height:26px;border-radius:7px;border:1.5px solid var(--line);background:transparent;
     cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
   .set-check.done{background:var(--signal);border-color:var(--signal)}
   .set-check svg{width:14px;height:14px;stroke:var(--bg);stroke-width:3;fill:none;opacity:0;transition:.15s}
   .set-check.done svg{opacity:1}
-  .prev{font-family:var(--mono);font-size:11px;color:var(--txt-faint);margin-top:10px;
-    display:flex;align-items:center;gap:6px}
+  .prev{font-family:var(--mono);font-size:11px;color:var(--txt-faint);margin-top:10px;display:flex;gap:6px}
   .prev b{color:var(--signal)}
-
-  .btn{display:block;width:100%;padding:14px;border-radius:12px;border:none;cursor:pointer;
-    font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:-.01em;margin-top:6px;
-    transition:.15s}
+  .btn{display:block;width:100%;padding:14px;border-radius:12px;border:none;cursor:pointer;font-family:var(--sans);
+    font-size:15px;font-weight:600;letter-spacing:-.01em;margin-top:6px;transition:.15s}
   .btn-primary{background:var(--signal);color:#04201d}
   .btn-primary:active{transform:scale(.99)}
   .btn-primary:disabled{background:var(--line);color:var(--txt-faint);cursor:default}
   .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--txt-dim)}
-
+  .btn-plyo{background:var(--plyo);color:#1a0f33}
   .daybar{display:flex;gap:6px;margin-bottom:16px}
   .day{flex:1;text-align:center;padding:9px 0;border-radius:9px;font-family:var(--mono);font-size:11px;
-    letter-spacing:.05em;background:var(--surface);border:1px solid var(--line-soft);color:var(--txt-faint)}
+    background:var(--surface);border:1px solid var(--line-soft);color:var(--txt-faint)}
   .day.train{color:var(--txt-dim);border-color:var(--line)}
   .day.today{background:var(--surface-2);color:var(--signal);border-color:var(--signal-dim)}
   .day.done{color:var(--signal)}
   .day small{display:block;font-size:9px;margin-top:3px;opacity:.7}
-
-  /* ---- protocol reference ---- */
+  .phase-tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt-faint);
+    margin:2px 2px 10px;display:flex;align-items:center;gap:8px}
+  .phase-tag .pill{padding:3px 8px;border-radius:6px;background:rgba(45,212,191,.1);color:var(--signal);
+    border:1px solid var(--signal-dim)}
+  .locked{text-align:center;padding:22px 18px;border:1px dashed var(--line);border-radius:14px;background:var(--surface);
+    margin-bottom:14px}
+  .locked svg{width:30px;height:30px;stroke:var(--plyo);stroke-width:1.5;fill:none;margin-bottom:10px}
+  .locked .t{font-size:15px;font-weight:600;margin-bottom:5px}
+  .locked p{font-size:13px;color:var(--txt-dim);line-height:1.5}
   .sched{width:100%;border-collapse:collapse;margin-top:4px}
   .sched td,.sched th{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line-soft);font-size:13px}
-  .sched th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--txt-faint);font-weight:400}
-  .sched td:first-child{font-family:var(--mono);color:var(--signal);width:54px}
+  .sched th{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt-faint);font-weight:400}
+  .sched td:first-child{font-family:var(--mono);color:var(--signal);width:48px}
   .rules li{font-size:13.5px;color:var(--txt-dim);line-height:1.5}
   .rule-alert{background:rgba(240,85,106,.07);border:1px solid rgba(240,85,106,.25);border-radius:12px;
     padding:13px 15px;margin-top:14px}
-  .rule-alert .h{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--alert);margin-bottom:5px}
+  .rule-alert .h{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--alert);margin-bottom:5px}
   .rule-alert p{font-size:13px;color:var(--txt-dim);line-height:1.45}
-
   .section-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
     color:var(--txt-faint);margin:22px 4px 10px}
   .section-label:first-child{margin-top:4px}
-
-  /* ---- progress ---- */
   .stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
   .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 12px;text-align:center}
   .stat .v{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--signal);line-height:1}
-  .stat .l{font-size:10.5px;color:var(--txt-faint);margin-top:6px;text-transform:uppercase;letter-spacing:.05em}
-  .spark{margin-top:12px}
+  .stat .l{font-size:10px;color:var(--txt-faint);margin-top:6px;text-transform:uppercase;letter-spacing:.04em}
   .spark-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
   .spark-label .n{font-size:13px;font-weight:600}
   .spark-label .d{font-family:var(--mono);font-size:11px;color:var(--txt-faint)}
   svg.chart{width:100%;height:64px;overflow:visible}
-  .log-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;
-    border-bottom:1px solid var(--line-soft);font-size:13px}
+  .log-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
   .log-item:last-child{border:none}
   .log-date{font-family:var(--mono);color:var(--txt-dim)}
   .log-val{font-family:var(--mono);color:var(--txt)}
   .log-val b{color:var(--signal)}
-  .empty{text-align:center;color:var(--txt-faint);font-size:13.5px;padding:36px 16px;line-height:1.5}
-  .empty svg{width:34px;height:34px;stroke:var(--line);stroke-width:1.5;fill:none;margin-bottom:12px}
-
-  /* ---- bottom nav ---- */
+  .empty{text-align:center;color:var(--txt-faint);font-size:13.5px;padding:32px 16px;line-height:1.5}
+  .empty svg{width:32px;height:32px;stroke:var(--line);stroke-width:1.5;fill:none;margin-bottom:12px}
+  /* test tab */
+  .test-input{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .test-leg{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+  .test-leg.r{border-color:var(--signal-dim)}
+  .test-leg .lab{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt-faint);margin-bottom:8px}
+  .test-leg.r .lab{color:var(--signal)}
+  .test-leg input{width:100%;background:transparent;border:none;border-bottom:1.5px solid var(--line);color:var(--txt);
+    font-family:var(--mono);font-size:30px;text-align:center;outline:none;padding:4px 0}
+  .test-leg input:focus{border-color:var(--signal)}
+  .lsi-readout{text-align:center;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+  .lsi-readout .big{font-family:var(--mono);font-size:42px;font-weight:600;line-height:1}
+  .lsi-readout .sub{font-size:12px;color:var(--txt-dim);margin-top:6px}
+  .lsi-bar{height:8px;border-radius:4px;background:var(--surface-2);margin-top:12px;overflow:hidden;position:relative}
+  .lsi-bar i{display:block;height:100%;border-radius:4px;transition:.4s}
+  .lsi-marks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--txt-faint);margin-top:5px}
   nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:rgba(10,14,20,.94);
-    backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;
-    padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:30}
-  .nav-btn{flex:1;background:none;border:none;cursor:pointer;padding:8px 0;display:flex;flex-direction:column;
-    align-items:center;gap:4px;color:var(--txt-faint);font-family:var(--sans);font-size:10.5px;font-weight:500}
-  .nav-btn svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none}
+    backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:30}
+  .nav-btn{flex:1;min-width:0;background:none;border:none;cursor:pointer;padding:8px 0;display:flex;flex-direction:column;
+    align-items:center;gap:4px;color:var(--txt-faint);font-family:var(--sans);font-size:9.5px;font-weight:500}
+  .nav-btn svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none}
   .nav-btn.on{color:var(--signal)}
-  .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(12px);
-    background:var(--signal);color:#04201d;padding:11px 20px;border-radius:11px;font-weight:600;font-size:14px;
-    opacity:0;pointer-events:none;transition:.3s;z-index:40;white-space:nowrap}
+  .kp{display:flex;gap:13px;padding:15px 0;border-bottom:1px solid var(--line-soft)}
+  .kp:last-child{border:none}
+  .kp .num{flex:none;width:30px;height:30px;border-radius:8px;background:rgba(45,212,191,.1);border:1px solid var(--signal-dim);
+    color:var(--signal);font-family:var(--mono);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .kp .t{font-size:14.5px;font-weight:600;margin-bottom:3px;letter-spacing:-.01em}
+  .kp p{font-size:13px;color:var(--txt-dim);line-height:1.45}
+  .kp p b{color:var(--focus);font-weight:600}
+  .src{font-size:12px;color:var(--txt-dim);line-height:1.5;padding:7px 0;border-bottom:1px solid var(--line-soft)}
+  .src:last-child{border:none}
+  .src b{color:var(--txt);font-weight:600}
+  .win{background:rgba(45,212,191,.06);border:1px solid var(--signal-dim);border-radius:12px;padding:14px 15px;margin-top:14px}
+  .win .h{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--signal);margin-bottom:6px}
+  .win p{font-size:13px;color:var(--txt-dim);line-height:1.5}
+  .toast{position:fixed;bottom:98px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--signal);
+    color:#04201d;padding:11px 20px;border-radius:11px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;
+    transition:.3s;z-index:40;white-space:nowrap;max-width:90%;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 <header>
-  <div class="mon-row">
-    <div>
-      <div class="pt">PT · <b>RECHTERKUIT</b></div>
-      <div class="title">Kuitprotocol</div>
-    </div>
-  </div>
+  <div class="pt">PT · <b>RECHTERKUIT</b></div>
+  <div class="title">Kuitprotocol</div>
   <svg class="ecg" viewBox="0 0 280 22" preserveAspectRatio="none">
     <path d="M0,11 L60,11 L70,11 L76,3 L82,19 L88,11 L100,11 L200,11 L210,11 L216,3 L222,19 L228,11 L280,11"
-      stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"
-      stroke-dasharray="560" />
+      stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="560"/>
   </svg>
   <div class="status">
-    <span><span class="dot"></span>Actief</span>
+    <span><span class="dot"></span>Fase <b id="st-phase">1</b></span>
     <span>Week: <b id="st-week">0/3</b></span>
-    <span>Streak: <b id="st-streak">0</b></span>
+    <span>Symmetrie: <b id="st-lsi">—</b></span>
   </div>
 </header>
 
 <main>
-  <!-- ============ VANDAAG ============ -->
+  <!-- VANDAAG -->
   <section class="tab-pane on" id="pane-today">
     <div class="daybar" id="daybar"></div>
+    <div class="phase-tag"><span class="pill" id="phase-pill">Fase 1 · Kracht</span> <span id="phase-note"></span></div>
     <div id="today-ex"></div>
+    <div id="plyo-block"></div>
     <button class="btn btn-primary" id="finish-btn" disabled>Sessie afronden</button>
     <button class="btn btn-ghost" id="reset-btn" style="margin-top:8px">Sessie leegmaken</button>
   </section>
 
-  <!-- ============ PROTOCOL ============ -->
+  <!-- PROTOCOL -->
   <section class="tab-pane" id="pane-protocol">
-    <div class="section-label">De twee koppen</div>
+    <div class="section-label">Fase 1 — Kracht &amp; hypertrofie</div>
     <div id="proto-ex"></div>
+
+    <div class="section-label">Fase 2 — Plyometrie (ontgrendelt na test)</div>
+    <div id="proto-plyo"></div>
 
     <div class="section-label">Weekschema</div>
     <div class="card">
       <table class="sched">
         <tr><th>Dag</th><th>Sessie</th></tr>
-        <tr><td>Ma</td><td>Zittend + Staand</td></tr>
-        <tr><td>Wo</td><td>Zittend + Staand</td></tr>
-        <tr><td>Vr</td><td>Zittend + Staand</td></tr>
-        <tr><td>Zo</td><td>Alleen zittend · optioneel</td></tr>
+        <tr><td>Ma</td><td>Staand + Zittend</td></tr>
+        <tr><td>Wo</td><td>Staand + Zittend</td></tr>
+        <tr><td>Vr</td><td>Staand + Zittend</td></tr>
+        <tr><td>Zo</td><td>Plyo (na ontgrendeling) · optioneel</td></tr>
       </table>
     </div>
 
-    <div class="section-label">Regels die het verschil maken</div>
+    <div class="section-label">Kernregels (op bewijs)</div>
     <div class="card">
       <ul class="cues rules">
-        <li class="key">Full ROM — <b>helemaal laten zakken</b> telt zwaarder dan hoog komen</li>
-        <li>Progressie: elke week iets zwaarder óf +1-2 reps rechts</li>
-        <li>Langzaam &amp; gecontroleerd — geen snelle pompjes</li>
-        <li>Bias mediale kop: tenen naar buiten, druk door grote teen</li>
-        <li>Lichte spierpijn in de kuit = goed teken</li>
+        <li class="key">Train in de <b>gerekte positie</b> — diepe stretch onderin geeft ~2× meer mediale groei dan volledige ROM</li>
+        <li class="key">Na falen: <b>3-5 lengthened partials</b> in de onderste/gerekte stand</li>
+        <li>Tenen naar buiten + druk door grote teen → biast de mediale kop</li>
+        <li>Train tot (bijna) falen, progressie elke week: zwaarder óf +reps rechts</li>
+        <li>Zwaar &amp; langzaam — geen snelle pompjes</li>
+        <li>Soleus (zittend) niet skippen: na een ruptuur het meest geatrofieerd</li>
       </ul>
+      <div class="why">
+        <div class="h">De wetenschap</div>
+        <p>Na een achillesruptuur blijft 12-18% krachtverlies en 11-13% volumeverlies vaak jaren bestaan, vooral door peesverlenging — mediale gastrocnemius en soleus zijn het zwaarst aangedaan. De gerekte-positie-aanpak pakt precies dat aan (Kassiano 2023; Heikkinen 2017).</p>
+      </div>
       <div class="rule-alert">
         <div class="h">⚠ Stop-signaal</div>
         <p>Pijn in de <b style="color:var(--alert)">pees zelf</b> (niet de spier) → stoppen. En laat de nieuwe eenzijdige spataderen even checken bij de huisarts.</p>
       </div>
     </div>
+    <div style="height:8px"></div>
   </section>
 
-  <!-- ============ VOORTGANG ============ -->
+  <!-- TEST -->
+  <section class="tab-pane" id="pane-test">
+    <div class="card">
+      <div class="ex-name">Heel-rise symmetrietest</div>
+      <div class="ex-muscle">Eenbenig · maandelijks · de échte voortgangsmaat</div>
+      <ul class="cues" style="margin-top:12px">
+        <li>Sta op één been op een verhoging, hand voor balans</li>
+        <li class="key">Til <b>zo hoog mogelijk</b>, volledige ROM, rustig tempo (~1 per 2s)</li>
+        <li>Tel door tot je de hoogte niet meer haalt = stop</li>
+        <li>Doe links én rechts, noteer beide</li>
+      </ul>
+      <div class="why">
+        <div class="h">Waarom deze test</div>
+        <p>Heel-rise (aantal × hoogte) is dé functionele maat na een ruptuur. Symmetrie ≥70-80% t.o.v. links is de drempel om plyometrie veilig toe te voegen (Marrone 2024; E3/Silbernagel).</p>
+      </div>
+    </div>
+
+    <div class="test-input">
+      <div class="test-leg"><div class="lab">Links · reps</div><input type="number" inputmode="numeric" id="test-l" placeholder="0"></div>
+      <div class="test-leg r"><div class="lab">Rechts · reps</div><input type="number" inputmode="numeric" id="test-r" placeholder="0"></div>
+    </div>
+
+    <div class="lsi-readout">
+      <div class="big" id="lsi-big" style="color:var(--txt-faint)">—</div>
+      <div class="sub" id="lsi-sub">Vul beide benen in</div>
+      <div class="lsi-bar"><i id="lsi-fill" style="width:0;background:var(--txt-faint)"></i></div>
+      <div class="lsi-marks"><span>0</span><span>70%</span><span>90%</span><span>100%</span></div>
+    </div>
+    <button class="btn btn-primary" id="save-test" disabled>Test opslaan</button>
+
+    <div class="section-label">Testgeschiedenis</div>
+    <div class="card" id="test-history"></div>
+  </section>
+
+  <!-- WAAROM -->
+  <section class="tab-pane" id="pane-waarom">
+    <div class="card">
+      <div class="ex-name">Waarom dit werkt</div>
+      <div class="ex-muscle">De kern op een rij · op bewijs</div>
+    </div>
+
+    <div class="card">
+      <div class="kp"><div class="num">1</div><div>
+        <div class="t">Jouw achterstand is normaal</div>
+        <p>Na een achillesruptuur blijft 12-18% krachtverlies vaak jaren bestaan — vooral door verlenging van de pees. De <b>mediale kop en soleus</b> zijn het zwaarst aangedaan. Niet jouw schuld, geen verloren zaak.</p>
+      </div></div>
+      <div class="kp"><div class="num">2</div><div>
+        <div class="t">Train in de stretch, niet in de squeeze</div>
+        <p>De diepe positie onderin geeft <b>~2× meer mediale groei</b> dan een gewone calf raise. Dit is verreweg de belangrijkste verandering: ga tot falen, dan partials in de rek.</p>
+      </div></div>
+      <div class="kp"><div class="num">3</div><div>
+        <div class="t">Tenen naar buiten</div>
+        <p>Verschuift de prikkel naar de <b>binnenkant</b> (mediale kop). Bevestigd in EMG én een 8-weekse trainingsstudie: +8,4% mediaal bij naar-buiten vs +3,8% naar binnen.</p>
+      </div></div>
+      <div class="kp"><div class="num">4</div><div>
+        <div class="t">Soleus apart trainen</div>
+        <p>Zittend, knie gebogen. Juist de soleus is na een ruptuur het meest geatrofieerd — staande calf raises pakken 'm onvoldoende.</p>
+      </div></div>
+      <div class="kp"><div class="num">5</div><div>
+        <div class="t">Plyometrie voor de veer</div>
+        <p>Zwaar tillen maakt de kuit <b>sterk</b>, springen maakt 'm <b>reactief</b>. De pees werkt als een veer; tillen alleen herstelt dat soms niet. Pas toevoegen vanaf ≥70% symmetrie.</p>
+      </div></div>
+    </div>
+
+    <div class="win">
+      <div class="h">Wat is succes?</div>
+      <p>Duidelijk meer kracht, zichtbare groei in de mediale kop, en een stijgende symmetrie richting 90%+. Door mogelijke peesverlenging is perfecte gelijkheid misschien niet haalbaar — maar functie weegt zwaarder dan een exact gelijke omtrek. Reken op 6-12 maanden consequent werk.</p>
+    </div>
+
+    <div class="section-label">Bronnen</div>
+    <div class="card">
+      <div class="src"><b>Heikkinen e.a. (2017)</b> — J Bone Joint Surg. Langdurig kracht- en volumeverlies na ruptuur; mediale gastroc + soleus meest aangedaan.</div>
+      <div class="src"><b>Kassiano e.a. (2023)</b> — J Strength Cond Res. Gerekte ROM: +15,2% mediale groei vs +6,7% volle ROM.</div>
+      <div class="src"><b>Riemann e.a. (2011)</b> — J Strength Cond Res. Voetstand naar buiten → meer mediale activatie.</div>
+      <div class="src"><b>Marrone e.a. (2024)</b> — Int J Sports Phys Ther. Plyometrie veilig vanaf ≥70-80% symmetrie.</div>
+    </div>
+    <div style="height:8px"></div>
+  </section>
+
+  <!-- VOORTGANG -->
   <section class="tab-pane" id="pane-progress">
     <div class="stat-grid">
       <div class="stat"><div class="v" id="stat-sessions">0</div><div class="l">Sessies</div></div>
@@ -242,261 +332,234 @@
 
 <nav>
   <button class="nav-btn on" data-tab="today">
-    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
-    Vandaag
-  </button>
+    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Vandaag</button>
   <button class="nav-btn" data-tab="protocol">
-    <svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M16 4v4h4"/><path d="M8 12h8M8 16h5"/></svg>
-    Protocol
-  </button>
+    <svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M16 4v4h4"/><path d="M8 12h8M8 16h5"/></svg>Protocol</button>
+  <button class="nav-btn" data-tab="waarom">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7"/><path d="M12 17h.01"/></svg>Waarom</button>
+  <button class="nav-btn" data-tab="test">
+    <svg viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M5 7h14v13H5z"/><path d="M9 13l2 2 4-4"/></svg>Test</button>
   <button class="nav-btn" data-tab="progress">
-    <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 16l4-5 3 3 5-7"/></svg>
-    Voortgang
-  </button>
+    <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M7 16l4-5 3 3 5-7"/></svg>Voortgang</button>
 </nav>
 
 <div class="toast" id="toast"></div>
 
 <script>
-/* ---------- storage shim: localStorage on Netlify, in-memory in sandbox ---------- */
 const store=(()=>{let mem={},ok=false;
   try{localStorage.setItem('__t','1');localStorage.removeItem('__t');ok=true;}catch(e){}
   return{get:k=>{try{return ok?localStorage.getItem(k):(mem[k]??null);}catch(e){return mem[k]??null;}},
          set:(k,v)=>{try{ok?localStorage.setItem(k,v):mem[k]=v;}catch(e){mem[k]=v;}}};})();
-
-const KEY='kuit_v1';
-function load(){try{return JSON.parse(store.get(KEY))||{sessions:[]}}catch(e){return{sessions:[]}}}
+const KEY='kuit_v2';
+function load(){try{return JSON.parse(store.get(KEY))||{sessions:[],tests:[]}}catch(e){return{sessions:[],tests:[]}}}
 function save(d){store.set(KEY,JSON.stringify(d))}
 let data=load();
+if(!data.tests)data.tests=[];
 
-/* ---------- exercise definitions ---------- */
 const EX=[
-  {id:'seated',name:'Zittend eenbenig',muscle:'Soleus · dieper, vaak grootste gat',badge:'soleus',
-   target:4,reps:'12–15',
-   cues:[
-     {t:'Knie 90° gebogen, halter op je dij',key:false},
-     {t:'Tempo: 3s zakken · 2s pauze onder · omhoog',key:false},
-     {t:'Voet neutraal of <b>licht naar buiten</b>',key:true},
-     {t:'Alleen rechts — links rust',key:false}
-   ]},
-  {id:'standing',name:'Staand eenbenig',muscle:'Gastrocnemius · mediale (binnenste) kop',badge:'gastroc',
-   target:4,reps:'10–12',
+  {id:'standing',name:'Staand eenbenig',muscle:'Gastrocnemius · mediale (binnenste) kop',badge:'gastroc',prio:true,
+   target:4,reps:'tot falen + 3-5 partials',
    cues:[
      {t:'Op een blok, knie gestrekt (niet op slot)',key:false},
-     {t:'Tempo: 3s zakken · diepe rek · 1s omhoog',key:false},
-     {t:'<b>Tenen naar buiten</b> — bias binnenkant',key:true},
-     {t:'Duw door je <b>grote teen</b>, voel de binnenkant knijpen',key:true}
-   ]}
+     {t:'<b>Diepe stretch onderin</b> — 2s pauze in de rek',key:true},
+     {t:'Tot falen in volle ROM, dán 3-5 <b>lengthened partials</b> onderin',key:true},
+     {t:'<b>Tenen naar buiten</b> — bias mediale kop',key:true},
+     {t:'Duw door je <b>grote teen</b>, voel de binnenkant knijpen',key:true},
+     {t:'Tempo: 3s zakken · 1s omhoog',key:false}
+   ],
+   why:'Trainen in de gerekte positie gaf +15,2% mediale groei vs +6,7% bij volle ROM. Tenen-buiten activeert mediaal meer dan lateraal (Kassiano 2023; Riemann 2011).'},
+  {id:'seated',name:'Zittend eenbenig',muscle:'Soleus · na ruptuur het meest geatrofieerd',badge:'soleus',prio:false,
+   target:4,reps:'12-20',
+   cues:[
+     {t:'Knie 90° gebogen, halter op je dij',key:false},
+     {t:'<b>Diepe stretch</b> onderin, 2s pauze',key:true},
+     {t:'Langzaam, tot bijna falen',key:false},
+     {t:'Voet neutraal of licht naar buiten',key:false}
+   ],
+   why:'De soleus is na een achillesruptuur het zwaarst aangedaan (vetdegeneratie). Knie-gebogen isoleert ‘m los van de gastrocnemius (Heikkinen 2017).'}
+];
+const PLYO=[
+  {id:'p1',name:'Dubbelbenige pogo‘s',muscle:'Stap 1 · reactieve veer',reps:'3 × 10-15',
+   cues:[{t:'Korte, snelle stuiters op je tenen',key:false},{t:'Knieën bijna gestrekt, werk vanuit de enkel',key:true},{t:'Zachte landing, geen pijn in de pees',key:false}]},
+  {id:'p2',name:'Dubbelbenige verticale sprongen',muscle:'Stap 2 · kracht-snelheid',reps:'3 × 6-8',
+   cues:[{t:'Volledige strekking, gecontroleerde landing',key:false},{t:'Zak diep door de enkel bij de afzet',key:true}]},
+  {id:'p3',name:'Eenbenige hops (laag)',muscle:'Stap 3 · symmetrie',reps:'3 × 6 per been',
+   cues:[{t:'Lage amplitude, focus op rechts',key:true},{t:'Pas toevoegen als stap 1-2 pijnvrij gaan',key:false}]}
 ];
 
-/* ---------- session state (today, in progress) ---------- */
 let session=loadSession();
 function todayKey(){return new Date().toISOString().slice(0,10)}
-function loadSession(){
-  try{const s=JSON.parse(store.get('kuit_sess'));if(s&&s.date===todayKey())return s;}catch(e){}
-  return{date:todayKey(),log:{seated:[],standing:[]}};
-}
-function saveSession(){store.set('kuit_sess',JSON.stringify(session))}
+function loadSession(){try{const s=JSON.parse(store.get('kuit_sess2'));if(s&&s.date===todayKey())return s;}catch(e){}
+  return{date:todayKey(),log:{standing:[],seated:[]},plyo:{}};}
+function saveSession(){store.set('kuit_sess2',JSON.stringify(session))}
 
-/* ---------- helpers ---------- */
-function lastFor(exId){
-  for(let i=data.sessions.length-1;i>=0;i--){
-    const s=data.sessions[i];if(s.log&&s.log[exId]&&s.log[exId].length){
-      const best=s.log[exId].reduce((a,b)=>(b.w*b.r>a.w*a.r?b:a));
-      return best;}
-  }return null;
-}
-function weekCount(){
-  const now=new Date();const day=(now.getDay()+6)%7;const mon=new Date(now);mon.setDate(now.getDate()-day);
-  mon.setHours(0,0,0,0);
-  return data.sessions.filter(s=>new Date(s.date)>=mon).length;
-}
-function streak(){
-  if(!data.sessions.length)return 0;
+function latestLSI(){return data.tests.length?data.tests[data.tests.length-1].lsi:null}
+function plyoUnlocked(){const l=latestLSI();return l!==null&&l>=70}
+
+function lastFor(exId){for(let i=data.sessions.length-1;i>=0;i--){const s=data.sessions[i];
+  if(s.log&&s.log[exId]&&s.log[exId].length){return s.log[exId].reduce((a,b)=>(b.w*b.r>a.w*a.r?b:a));}}return null;}
+function weekCount(){const now=new Date();const day=(now.getDay()+6)%7;const mon=new Date(now);
+  mon.setDate(now.getDate()-day);mon.setHours(0,0,0,0);
+  return data.sessions.filter(s=>new Date(s.date)>=mon).length;}
+function streak(){if(!data.sessions.length)return 0;
   const days=[...new Set(data.sessions.map(s=>s.date))].sort().reverse();
-  let st=0;let cur=new Date();cur.setHours(0,0,0,0);
-  const has=d=>days.includes(d.toISOString().slice(0,10));
-  // count back allowing gaps within a normal Mo/We/Fr cadence: streak = consecutive logged days within 3-day windows
-  let last=null;
-  for(const ds of days){const d=new Date(ds);
-    if(last===null){st=1;last=d;}
-    else{const gap=(last-d)/86400000;if(gap<=3.5){st++;last=d;}else break;}
-  }
-  return st;
-}
+  let st=0,last=null;for(const ds of days){const d=new Date(ds);
+    if(last===null){st=1;last=d;}else{const gap=(last-d)/86400000;if(gap<=3.5){st++;last=d;}else break;}}
+  return st;}
 
-/* ---------- render: today ---------- */
-const DAYS=['Ma','Di','Wo','Do','Vr','Za','Zo'];
-const TRAINDAYS=[0,2,4];      // Mo We Fr
-const OPTDAYS=[6];            // Su
-function renderDaybar(){
-  const todayIdx=(new Date().getDay()+6)%7;
-  const loggedToday=data.sessions.some(s=>s.date===todayKey());
-  document.getElementById('daybar').innerHTML=DAYS.map((d,i)=>{
-    let cls='day';let sub='';
-    if(TRAINDAYS.includes(i)){cls+=' train';sub='2×';}
-    else if(OPTDAYS.includes(i)){cls+=' train';sub='1×';}
-    if(i===todayIdx){cls+=' today';if(loggedToday){cls+=' done';sub='✓';}}
-    return `<div class="${cls}">${d}<small>${sub||'·'}</small></div>`;
-  }).join('');
-}
+const DAYS=['Ma','Di','Wo','Do','Vr','Za','Zo'],TRAIN=[0,2,4],OPT=[6];
+function renderDaybar(){const ti=(new Date().getDay()+6)%7;
+  const logged=data.sessions.some(s=>s.date===todayKey());
+  document.getElementById('daybar').innerHTML=DAYS.map((d,i)=>{let cls='day',sub='';
+    if(TRAIN.includes(i)){cls+=' train';sub='2×';}else if(OPT.includes(i)){cls+=' train';sub='plyo';}
+    if(i===ti){cls+=' today';if(logged){cls+=' done';sub='✓';}}
+    return `<div class="${cls}">${d}<small>${sub||'·'}</small></div>`;}).join('');}
+
+function setRows(ex){return Array.from({length:ex.target},(_,i)=>{const s=session.log[ex.id][i]||{};
+  return `<div class="set"><div class="set-n">${i+1}</div>
+    <div class="field"><span>kg</span><input type="number" inputmode="decimal" placeholder="–" data-ex="${ex.id}" data-i="${i}" data-f="w" value="${s.w??''}"></div>
+    <div class="field"><span>reps R</span><input type="number" inputmode="numeric" placeholder="–" data-ex="${ex.id}" data-i="${i}" data-f="r" value="${s.r??''}"></div>
+    <button class="set-check ${s.done?'done':''}" data-ex="${ex.id}" data-i="${i}"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 6"/></svg></button></div>`;}).join('');}
+
 function renderToday(){
-  const wrap=document.getElementById('today-ex');
-  wrap.innerHTML=EX.map(ex=>{
-    const prev=lastFor(ex.id);
-    const sets=Array.from({length:ex.target},(_,i)=>{
-      const s=session.log[ex.id][i]||{};
-      const done=s.done?'done':'';
-      return `<div class="set">
-        <div class="set-n">${i+1}</div>
-        <div class="field"><span>kg</span><input type="number" inputmode="decimal" placeholder="–"
-          data-ex="${ex.id}" data-i="${i}" data-f="w" value="${s.w??''}"></div>
-        <div class="field"><span>reps R</span><input type="number" inputmode="numeric" placeholder="–"
-          data-ex="${ex.id}" data-i="${i}" data-f="r" value="${s.r??''}"></div>
-        <button class="set-check ${done}" data-ex="${ex.id}" data-i="${i}">
-          <svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 6"/></svg></button>
-      </div>`;
-    }).join('');
+  document.getElementById('today-ex').innerHTML=EX.map(ex=>{const prev=lastFor(ex.id);
     return `<div class="card">
-      <div class="ex-head">
-        <div><div class="ex-name">${ex.name}</div><div class="ex-muscle">${ex.muscle}</div></div>
-        <div class="badge ${ex.badge}">${ex.target}×${ex.reps}</div>
-      </div>
+      ${ex.prio?'<div class="prio">★ Prioriteit · mediale kop</div>':''}
+      <div class="ex-head"><div><div class="ex-name">${ex.name}</div><div class="ex-muscle">${ex.muscle}</div></div>
+        <div class="badge ${ex.badge}">${ex.target}×</div></div>
       <ul class="cues">${ex.cues.map(c=>`<li class="${c.key?'key':''}">${c.t}</li>`).join('')}</ul>
-      <div class="sets">${sets}</div>
-      ${prev?`<div class="prev">Vorige beste: <b>${prev.w}kg × ${prev.r}</b> &nbsp;→ versla 'm</div>`:''}
-    </div>`;
-  }).join('');
+      <div class="sets">${setRows(ex)}</div>
+      ${prev?`<div class="prev">Vorige beste: <b>${prev.w}kg × ${prev.r}</b> → versla 'm</div>`:''}
+    </div>`;}).join('');
+
+  const pb=document.getElementById('plyo-block');
+  if(plyoUnlocked()){
+    pb.innerHTML=`<div class="phase-tag"><span class="pill" style="background:rgba(167,139,250,.1);color:var(--plyo);border-color:rgba(167,139,250,.3)">Fase 2 · Plyo</span> <span style="color:var(--txt-faint)">optioneel, niet op zware dag</span></div>`+
+      PLYO.map(p=>`<div class="card"><div class="ex-head"><div><div class="ex-name">${p.name}</div><div class="ex-muscle">${p.muscle}</div></div>
+        <div class="badge plyo">${p.reps}</div></div>
+        <ul class="cues">${p.cues.map(c=>`<li class="${c.key?'key':''}">${c.t}</li>`).join('')}</ul></div>`).join('');
+  }else{
+    pb.innerHTML=`<div class="locked"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <div class="t">Plyometrie vergrendeld</div>
+      <p>Doe eerst de heel-rise symmetrietest. Bij ≥70% symmetrie ontgrendelt het plyo-blok — veilig en op bewijs.</p></div>`;
+  }
   bindToday();updateFinishBtn();
 }
 function bindToday(){
-  document.querySelectorAll('#today-ex input').forEach(inp=>{
-    inp.addEventListener('input',()=>{
-      const{ex,i,f}=inp.dataset;
-      session.log[ex][i]=session.log[ex][i]||{};
-      session.log[ex][i][f]=inp.value===''?null:parseFloat(inp.value);
-      saveSession();updateFinishBtn();
-    });
-  });
-  document.querySelectorAll('#today-ex .set-check').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      const{ex,i}=btn.dataset;
-      session.log[ex][i]=session.log[ex][i]||{};
-      session.log[ex][i].done=!session.log[ex][i].done;
-      btn.classList.toggle('done',session.log[ex][i].done);
-      saveSession();updateFinishBtn();
-    });
-  });
+  document.querySelectorAll('#today-ex input').forEach(inp=>inp.addEventListener('input',()=>{
+    const{ex,i,f}=inp.dataset;session.log[ex][i]=session.log[ex][i]||{};
+    session.log[ex][i][f]=inp.value===''?null:parseFloat(inp.value);saveSession();updateFinishBtn();}));
+  document.querySelectorAll('#today-ex .set-check').forEach(btn=>btn.addEventListener('click',()=>{
+    const{ex,i}=btn.dataset;session.log[ex][i]=session.log[ex][i]||{};
+    session.log[ex][i].done=!session.log[ex][i].done;btn.classList.toggle('done',session.log[ex][i].done);
+    saveSession();updateFinishBtn();}));
 }
-function updateFinishBtn(){
-  const any=EX.some(ex=>session.log[ex.id].some(s=>s&&s.done));
-  document.getElementById('finish-btn').disabled=!any;
-}
+function updateFinishBtn(){const any=EX.some(ex=>session.log[ex.id].some(s=>s&&s.done));
+  document.getElementById('finish-btn').disabled=!any;}
 
 document.getElementById('finish-btn').addEventListener('click',()=>{
-  const clean={seated:[],standing:[]};
-  EX.forEach(ex=>{session.log[ex.id].forEach(s=>{
-    if(s&&s.done&&s.w!=null&&s.r!=null)clean[ex.id].push({w:s.w,r:s.r});});});
-  if(!clean.seated.length&&!clean.standing.length){
-    toast('Vul minstens 1 set met kg + reps');return;}
-  // replace any existing entry for today
+  const clean={standing:[],seated:[]};
+  EX.forEach(ex=>session.log[ex.id].forEach(s=>{if(s&&s.done&&s.w!=null&&s.r!=null)clean[ex.id].push({w:s.w,r:s.r});}));
+  if(!clean.standing.length&&!clean.seated.length){toast('Vul minstens 1 set met kg + reps');return;}
   data.sessions=data.sessions.filter(s=>s.date!==todayKey());
-  data.sessions.push({date:todayKey(),log:clean});
-  save(data);
-  session={date:todayKey(),log:{seated:[],standing:[]}};saveSession();
-  toast('Sessie gelogd ✓');
-  renderAll();
-});
+  data.sessions.push({date:todayKey(),log:clean});save(data);
+  session={date:todayKey(),log:{standing:[],seated:[]},plyo:{}};saveSession();
+  toast('Sessie gelogd ✓');renderAll();});
 document.getElementById('reset-btn').addEventListener('click',()=>{
-  session={date:todayKey(),log:{seated:[],standing:[]}};saveSession();renderToday();
-});
+  session={date:todayKey(),log:{standing:[],seated:[]},plyo:{}};saveSession();renderToday();});
 
-/* ---------- render: protocol ---------- */
 function renderProtocol(){
-  document.getElementById('proto-ex').innerHTML=EX.map(ex=>`
-    <div class="card">
-      <div class="ex-head">
-        <div><div class="ex-name">${ex.name}</div><div class="ex-muscle">${ex.muscle}</div></div>
-        <div class="badge ${ex.badge}">${ex.target}×${ex.reps}</div>
-      </div>
-      <ul class="cues">${ex.cues.map(c=>`<li class="${c.key?'key':''}">${c.t}</li>`).join('')}</ul>
-    </div>`).join('');
+  document.getElementById('proto-ex').innerHTML=EX.map(ex=>`<div class="card">
+    ${ex.prio?'<div class="prio">★ Prioriteit · mediale kop</div>':''}
+    <div class="ex-head"><div><div class="ex-name">${ex.name}</div><div class="ex-muscle">${ex.muscle}</div></div>
+      <div class="badge ${ex.badge}">${ex.target}×${ex.reps?' '+ex.reps:''}</div></div>
+    <ul class="cues">${ex.cues.map(c=>`<li class="${c.key?'key':''}">${c.t}</li>`).join('')}</ul>
+    <div class="why"><div class="h">De wetenschap</div><p>${ex.why}</p></div></div>`).join('');
+  document.getElementById('proto-plyo').innerHTML=PLYO.map(p=>`<div class="card">
+    <div class="ex-head"><div><div class="ex-name">${p.name}</div><div class="ex-muscle">${p.muscle}</div></div>
+      <div class="badge plyo">${p.reps}</div></div>
+    <ul class="cues">${p.cues.map(c=>`<li class="${c.key?'key':''}">${c.t}</li>`).join('')}</ul></div>`).join('')+
+    `<div class="card" style="border-style:dashed"><div class="why" style="border-color:var(--plyo);margin-top:0">
+      <div class="h" style="color:var(--plyo)">Ontgrendelen</div>
+      <p>Plyometrie wordt actief zodra je heel-rise symmetrie ≥70% is. Zwaar tillen alleen herstelt de veerfunctie van de pees soms niet volledig — plyometrie vult dat aan (treatmyachilles; Marrone 2024).</p></div></div>`;
 }
 
-/* ---------- render: progress ---------- */
+/* TEST tab */
+function lsiColor(v){return v>=90?'var(--signal)':v>=70?'var(--focus)':'var(--alert)';}
+function computeLSI(){const l=parseFloat(document.getElementById('test-l').value),
+  r=parseFloat(document.getElementById('test-r').value);
+  const big=document.getElementById('lsi-big'),sub=document.getElementById('lsi-sub'),
+    fill=document.getElementById('lsi-fill'),btn=document.getElementById('save-test');
+  if(!(l>0)||!(r>=0)){big.textContent='—';big.style.color='var(--txt-faint)';sub.textContent='Vul beide benen in';
+    fill.style.width='0';btn.disabled=true;return null;}
+  const lsi=Math.round((r/l)*100);const c=lsiColor(lsi);
+  big.textContent=lsi+'%';big.style.color=c;
+  sub.textContent=lsi>=90?'Bijna symmetrisch — sterk':lsi>=70?'Plyometrie ontgrendeld ✓':'Bouw eerst kracht op';
+  fill.style.width=Math.min(100,lsi)+'%';fill.style.background=c;btn.disabled=false;return{l,r,lsi};}
+['test-l','test-r'].forEach(id=>document.getElementById(id).addEventListener('input',computeLSI));
+document.getElementById('save-test').addEventListener('click',()=>{const v=computeLSI();if(!v)return;
+  data.tests.push({date:todayKey(),l:v.l,r:v.r,lsi:v.lsi});save(data);
+  document.getElementById('test-l').value='';document.getElementById('test-r').value='';computeLSI();
+  toast(plyoUnlocked()?'Test opgeslagen · plyo ontgrendeld ✓':'Test opgeslagen ✓');renderAll();renderTestHistory();});
+function renderTestHistory(){const h=document.getElementById('test-history');
+  if(!data.tests.length){h.innerHTML='<div class="empty" style="padding:18px">Nog geen test gedaan.</div>';return;}
+  h.innerHTML=[...data.tests].reverse().map(t=>{const dt=new Date(t.date).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'2-digit'});
+    return `<div class="log-item"><span class="log-date">${dt}</span><span class="log-val">L ${t.l} · R ${t.r} · <b style="color:${lsiColor(t.lsi)}">${t.lsi}%</b></span></div>`;}).join('');}
+
 function renderProgress(){
   document.getElementById('stat-sessions').textContent=data.sessions.length;
   document.getElementById('stat-streak').textContent=streak();
   document.getElementById('stat-week').textContent=weekCount();
-
   const charts=document.getElementById('progress-charts');
-  charts.innerHTML=EX.map(ex=>{
-    const pts=data.sessions.filter(s=>s.log[ex.id]&&s.log[ex.id].length)
+  let html=EX.map(ex=>{const pts=data.sessions.filter(s=>s.log[ex.id]&&s.log[ex.id].length)
       .map(s=>({d:s.date,v:Math.max(...s.log[ex.id].map(x=>x.w))}));
-    if(pts.length<1)return'';
-    const max=Math.max(...pts.map(p=>p.v)),min=Math.min(...pts.map(p=>p.v));
-    const range=max-min||1;const W=100,H=100;
-    const coords=pts.map((p,i)=>{
-      const x=pts.length===1?50:(i/(pts.length-1))*W;
-      const y=H-((p.v-min)/range)*H*0.8-10;return[x,y];});
-    const line=coords.map((c,i)=>(i?'L':'M')+c[0].toFixed(1)+','+c[1].toFixed(1)).join(' ');
-    const dots=coords.map(c=>`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.5" fill="var(--signal)"/>`).join('');
-    return `<div class="card spark">
-      <div class="spark-label"><span class="n">${ex.name}</span><span class="d">top: ${max}kg</span></div>
-      <svg class="chart" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <path d="${line}" stroke="var(--signal)" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>
-        ${dots}
-      </svg>
-    </div>`;
-  }).join('')||`<div class="empty">
-    <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M7 16l4-5 3 3 5-7"/></svg>
-    Nog geen data.<br>Log je eerste sessie om de grafiek te vullen.</div>`;
-
+    if(pts.length<1)return'';return sparkCard(ex.name,pts,'top','kg');}).join('');
+  // LSI trend
+  if(data.tests.length){const pts=data.tests.map(t=>({d:t.date,v:t.lsi}));
+    html+=sparkCard('Symmetrie (LSI)',pts,'laatste','%');}
+  charts.innerHTML=html||`<div class="empty"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M7 16l4-5 3 3 5-7"/></svg>
+    Nog geen data.<br>Log een sessie of doe de test.</div>`;
   const lb=document.getElementById('logbook');
-  if(!data.sessions.length){
-    lb.innerHTML=`<div class="empty" style="padding:20px">Nog geen sessies gelogd.</div>`;return;}
+  if(!data.sessions.length){lb.innerHTML='<div class="empty" style="padding:20px">Nog geen sessies gelogd.</div>';return;}
   lb.innerHTML=[...data.sessions].reverse().slice(0,20).map(s=>{
     const dt=new Date(s.date).toLocaleDateString('nl-NL',{day:'numeric',month:'short'});
     const parts=EX.filter(ex=>s.log[ex.id]&&s.log[ex.id].length).map(ex=>{
-      const top=s.log[ex.id].reduce((a,b)=>b.w>a.w?b:a);
-      return `${ex.id==='seated'?'Z':'S'} <b>${top.w}kg×${top.r}</b>`;}).join(' · ');
-    return `<div class="log-item"><span class="log-date">${dt}</span><span class="log-val">${parts}</span></div>`;
-  }).join('');
+      const top=s.log[ex.id].reduce((a,b)=>b.w>a.w?b:a);return `${ex.id==='standing'?'St':'Zit'} <b>${top.w}kg×${top.r}</b>`;}).join(' · ');
+    return `<div class="log-item"><span class="log-date">${dt}</span><span class="log-val">${parts}</span></div>`;}).join('');
 }
+function sparkCard(name,pts,lab,unit){const max=Math.max(...pts.map(p=>p.v)),min=Math.min(...pts.map(p=>p.v));
+  const range=max-min||1;const coords=pts.map((p,i)=>{const x=pts.length===1?50:(i/(pts.length-1))*100;
+    const y=100-((p.v-min)/range)*80-10;return[x,y];});
+  const line=coords.map((c,i)=>(i?'L':'M')+c[0].toFixed(1)+','+c[1].toFixed(1)).join(' ');
+  const dots=coords.map(c=>`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.5" fill="var(--signal)"/>`).join('');
+  const cur=pts[pts.length-1].v;
+  return `<div class="card"><div class="spark-label"><span class="n">${name}</span><span class="d">${lab}: ${cur}${unit}</span></div>
+    <svg class="chart" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="${line}" stroke="var(--signal)" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>${dots}</svg></div>`;}
 
-/* ---------- header status ---------- */
 function renderStatus(){
   document.getElementById('st-week').textContent=weekCount()+'/3';
-  document.getElementById('st-streak').textContent=streak();
+  document.getElementById('st-phase').textContent=plyoUnlocked()?'2':'1';
+  document.getElementById('phase-pill').textContent=plyoUnlocked()?'Fase 1+2 · Kracht & Plyo':'Fase 1 · Kracht';
+  const l=latestLSI();document.getElementById('st-lsi').textContent=l!==null?l+'%':'—';
+  document.getElementById('phase-note').textContent=plyoUnlocked()?'':'plyo ontgrendelt na test';
 }
 
-/* ---------- tabs ---------- */
-document.querySelectorAll('.nav-btn').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
-    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('on'));
-    btn.classList.add('on');
-    document.getElementById('pane-'+btn.dataset.tab).classList.add('on');
-    if(btn.dataset.tab==='progress')renderProgress();
-    window.scrollTo(0,0);
-  });
-});
+document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');document.getElementById('pane-'+btn.dataset.tab).classList.add('on');
+  if(btn.dataset.tab==='progress')renderProgress();
+  if(btn.dataset.tab==='test')renderTestHistory();
+  window.scrollTo(0,0);}));
 
-/* ---------- toast ---------- */
-let toastT;
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
-  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1900);}
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2100);}
 
-/* ---------- boot ---------- */
 function renderAll(){renderDaybar();renderToday();renderStatus();}
-renderProtocol();renderAll();
+renderProtocol();renderTestHistory();renderAll();
 
-/* ---------- PWA: register service worker ---------- */
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-  });
-}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* Kuitprotocol service worker — offline-first cache */
-const CACHE = 'kuit-v1';
+const CACHE = 'kuit-v3';
 const ASSETS = [
   './',
   './index.html',
