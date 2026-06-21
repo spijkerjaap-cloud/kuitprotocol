@@ -1,0 +1,15 @@
+# Statische PWA — geen build-stap nodig
+[build]
+  publish = "."
+  command = ""
+
+# Service worker en manifest nooit lang cachen → updates komen direct door
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Cache-Control = "no-cache"
